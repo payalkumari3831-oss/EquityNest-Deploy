@@ -1,0 +1,81 @@
+
+.ai-page {
+  padding: 25px;
+  min-height: 80vh;
+}
+
+.ai-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.ai-header h2 {
+  margin: 0;
+}
+
+.ai-header p {
+  color: #777;
+  margin-top: 5px;
+}
+
+.ai-chat-container {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  max-width: 900px;
+  min-height: 450px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+.ai-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  max-width: 75%;
+}
+
+.chat-message.bot {
+  background: #f0f4ff;
+  align-self: flex-start;
+}
+
+.chat-message.user {
+  background: #e2f7ed;
+  align-self: flex-end;
+}
+
+.ai-chat-input {
+  display: flex;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.ai-chat-input input {
+  flex: 1;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  outline: none;
+}
+
+.ai-chat-input button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}

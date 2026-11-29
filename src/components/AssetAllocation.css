@@ -1,0 +1,211 @@
+/* =================================
+   ASSET ALLOCATION MAIN CARD
+================================= */
+
+.allocation-card {
+  background: #ffffff;
+  padding: 28px;
+  margin-top: 25px;
+  border-radius: 20px;
+  border: 1px solid #eeeaf5;
+  box-shadow: 0 5px 20px rgba(30, 20, 60, 0.04);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* =================================
+   HEADER SECTION
+================================= */
+
+.allocation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.allocation-header h2 {
+  font-size: 21px;
+  color: #17132c;
+  margin-bottom: 8px;
+}
+
+.allocation-header p {
+  color: #88839b;
+  font-size: 14px;
+}
+
+/* =================================
+   ALLOCATION CONTENT
+================================= */
+
+.allocation-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 40px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+/* =================================
+   DOUGHNUT CHART
+================================= */
+
+.donut-chart {
+  width: 220px;
+  height: 220px;
+  min-width: 220px;
+  border-radius: 50%;
+
+  background: conic-gradient(
+    #7950ed 0% 40%,
+    #a78bfa 40% 70%,
+    #f5b942 70% 85%,
+    #38bdf8 85% 95%,
+    #34d399 95% 100%
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =================================
+   CENTER OF DOUGHNUT
+================================= */
+
+.donut-center {
+  width: 140px;
+  height: 140px;
+  background: #ffffff;
+  border-radius: 50%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-center h3 {
+  font-size: 27px;
+  color: #17132c;
+  margin: 0;
+}
+
+.donut-center p {
+  font-size: 13px;
+  color: #88839b;
+  margin-top: 5px;
+}
+
+/* =================================
+   INVESTMENT LEGEND
+================================= */
+
+.allocation-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 200px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.legend-item p {
+  flex: 1;
+  color: #666078;
+  font-size: 14px;
+  margin: 0;
+}
+
+.legend-item strong {
+  color: #17132c;
+  font-size: 14px;
+}
+
+/* =================================
+   LEGEND COLORS
+================================= */
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  min-width: 12px;
+  border-radius: 4px;
+}
+
+.stocks {
+  background: #7950ed;
+}
+
+.mutual {
+  background: #a78bfa;
+}
+
+.gold {
+  background: #f5b942;
+}
+
+.bonds {
+  background: #38bdf8;
+}
+
+.cash {
+  background: #34d399;
+}
+
+/* =================================
+   TABLET RESPONSIVENESS
+================================= */
+
+@media (max-width: 900px) {
+
+  .allocation-content {
+    justify-content: center;
+    gap: 35px;
+  }
+
+}
+
+/* =================================
+   MOBILE RESPONSIVENESS
+================================= */
+
+@media (max-width: 600px) {
+
+  .allocation-card {
+    padding: 18px;
+  }
+
+  .allocation-header h2 {
+    font-size: 18px;
+  }
+
+  .allocation-content {
+    gap: 25px;
+  }
+
+  .donut-chart {
+    width: 190px;
+    height: 190px;
+    min-width: 190px;
+  }
+
+  .donut-center {
+    width: 120px;
+    height: 120px;
+  }
+
+  .donut-center h3 {
+    font-size: 23px;
+  }
+
+  .allocation-legend {
+    width: 100%;
+  }
+
+}

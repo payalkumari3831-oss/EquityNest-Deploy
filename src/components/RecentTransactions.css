@@ -1,0 +1,93 @@
+/* Transaction Form */
+
+.transaction-form {
+  padding: 22px;
+  margin: 20px 0;
+  background: #f8f7ff;
+  border: 1px solid #e8e3ff;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.transaction-form h3 {
+  grid-column: span 2;
+  color: #292044;
+}
+
+.transaction-form input,
+.transaction-form select {
+  padding: 12px;
+  border: 1px solid #ddd6f5;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+}
+
+.transaction-form input:focus,
+.transaction-form select:focus {
+  border-color: #7655d9;
+}
+
+.transaction-form button {
+  grid-column: span 2;
+}
+
+/* Transaction Count */
+
+.transaction-count {
+  display: inline-block;
+  margin-top: 8px;
+  color: #7655d9;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Delete Button */
+
+.delete-transaction-btn {
+  padding: 7px 12px;
+  background: #fff0f0;
+  color: #d94343;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.delete-transaction-btn:hover {
+  background: #d94343;
+  color: white;
+}
+
+/* Empty State */
+
+.empty-transactions {
+  text-align: center;
+  padding: 35px !important;
+  color: #888;
+}
+
+/* Show More */
+
+.show-more-btn {
+  margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+  .transaction-form {
+    grid-template-columns: 1fr;
+  }
+
+  .transaction-form h3,
+  .transaction-form button {
+    grid-column: span 1;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+}
