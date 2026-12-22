@@ -2,13 +2,23 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/user.js";
+import { protect, requireDatabase } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+const formatUserPayload = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  phone: user.phone || "",
+  role: user.role,
+  status: user.status || "Active"
+});
+
 // USER REGISTRATION
-router.post("/register", async (req, res) => {
+router.post("/register", requireDatabase, async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, phone } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({
@@ -16,15 +26,14 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
+    if (password.length < 8) {
       return res.status(400).json({
-        message: "Password must contain at least 6 characters."
+        message: "Password must contain at least 8 characters."
       });
     }
 
-    const existingUser = await User.findOne({
-      email: email.toLowerCase().trim()
-    });
+    const normalizedEmail = String(email).toLowerCase().trim();
+    const existingUser = await User.findOne({ email: normalizedEmail });
 
     if (existingUser) {
       return res.status(409).json({
@@ -35,33 +44,27 @@ router.post("/register", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = await User.create({
-      name,
-      email: email.toLowerCase().trim(),
-      password: hashedPassword
+      name: String(name).trim(),
+      email: normalizedEmail,
+      phone: phone ? String(phone).trim() : "",
+      password: hashedPassword,
+      role: "investor"
     });
 
     res.status(201).json({
       message: "Registration successful!",
-      user: {
-        id: newUser._id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role
-      }
+      user: formatUserPayload(newUser)
     });
-
   } catch (error) {
     console.error("Registration Error:", error);
-
     res.status(500).json({
       message: "Registration failed."
     });
   }
 });
 
-
 // USER LOGIN
-router.post("/login", async (req, res) => {
+router.post("/login", requireDatabase, async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -71,8 +74,14 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({
+        message: "Server authentication secret is not configured."
+      });
+    }
+
     const user = await User.findOne({
-      email: email.toLowerCase().trim()
+      email: String(email).toLowerCase().trim()
     });
 
     if (!user) {
@@ -81,10 +90,13 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+    if (user.status === "Inactive") {
+      return res.status(403).json({
+        message: "Your account has been deactivated. Contact an administrator."
+      });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
       return res.status(401).json({
@@ -99,27 +111,79 @@ router.post("/login", async (req, res) => {
       },
       process.env.JWT_SECRET,
       {
-        expiresIn: "1d"
+        expiresIn: "7d"
       }
     );
 
     res.json({
       message: "Login successful!",
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      }
+      user: formatUserPayload(user)
     });
-
   } catch (error) {
     console.error("Login Error:", error);
-
     res.status(500).json({
       message: "Login failed."
     });
+  }
+});
+
+// GET CURRENT AUTHENTICATED USER
+router.get("/me", requireDatabase, protect, async (req, res) => {
+  res.json({
+    user: formatUserPayload(req.user),
+    watchlist: req.user.watchlist || [],
+    learningProgress: req.user.learningProgress || []
+  });
+});
+
+// UPDATE PROFILE / PASSWORD
+router.put("/me", requireDatabase, protect, async (req, res) => {
+  try {
+    const { name, phone, currentPassword, newPassword } = req.body;
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    if (typeof name === "string" && name.trim()) {
+      user.name = name.trim();
+    }
+
+    if (typeof phone === "string") {
+      user.phone = phone.trim();
+    }
+
+    if (newPassword) {
+      if (!currentPassword) {
+        return res.status(400).json({
+          message: "Current password is required to set a new password."
+        });
+      }
+      if (String(newPassword).length < 8) {
+        return res.status(400).json({
+          message: "New password must contain at least 8 characters."
+        });
+      }
+      const matches = await bcrypt.compare(currentPassword, user.password);
+      if (!matches) {
+        return res.status(401).json({
+          message: "Current password is incorrect."
+        });
+      }
+      user.password = await bcrypt.hash(newPassword, 10);
+    }
+
+    await user.save();
+
+    res.json({
+      message: "Profile updated successfully.",
+      user: formatUserPayload(user)
+    });
+  } catch (error) {
+    console.error("Profile Update Error:", error);
+    res.status(500).json({ message: "Failed to update profile." });
   }
 });
 

@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
+import FeedbackForm from './components/FeedbackForm';
+import { trackEvent, trackPageView } from './utils/analytics';
 
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
@@ -30,11 +32,18 @@ function App() {
   const [activePage, setActivePage] = useState('Home');
   const [selectedStock, setSelectedStock] = useState(null);
 
+  useEffect(() => {
+    trackPageView(activePage);
+  }, [activePage]);
+
   // HOME PAGE
   if (activePage === 'Home') {
     return (
       <LandingPage
-        onGetStarted={() => setActivePage('Login')}
+        onGetStarted={() => {
+          trackEvent('landing_cta_click', { page: 'Home', label: 'get_started' });
+          setActivePage('Login');
+        }}
       />
     );
   }
@@ -167,7 +176,8 @@ function App() {
         return (
           <div className="page-content">
             <h2>Help & Support</h2>
-            <p>Welcome to EquityNest support.</p>
+            <p>Welcome to EquityNest support. Share your feedback or report an issue below.</p>
+            <FeedbackForm activePage="Help & Support" />
           </div>
         );
 

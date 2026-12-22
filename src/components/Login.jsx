@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { trackEvent } from '../utils/analytics';
 
 function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState('');
@@ -37,6 +38,8 @@ function Login({ onLoginSuccess }) {
         'equitynestLoggedInUser',
         JSON.stringify(loggedInUser)
       );
+
+      trackEvent('login_success', { page: 'Login', label: 'web_local_login' });
 
       alert('Login successful! Welcome to EquityNest.');
 

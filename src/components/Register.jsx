@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { trackEvent } from '../utils/analytics';
 
 function Register({ onRegisterSuccess }) {
   const [name, setName] = useState('');
@@ -34,6 +35,8 @@ function Register({ onRegisterSuccess }) {
         'equitynestUser',
         JSON.stringify(newUser)
       );
+
+      trackEvent('sign_up', { page: 'Register', label: 'web_local_register' });
 
       alert('Registration successful! Please log in.');
 

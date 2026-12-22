@@ -8,6 +8,7 @@ import {
   ReceiptText
 } from 'lucide-react';
 
+import AdminAnalyticsPanel from './AdminAnalyticsPanel';
 import './AdminDashboard.css';
 
 function AdminDashboard({ onNavigate }) {
@@ -77,8 +78,17 @@ function AdminDashboard({ onNavigate }) {
       <div className="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
-          <p>Monitor and manage your EquityNest platform.</p>
+          <p>Monitor live analytics, acquisition, errors, feedback, and manage EquityNest.</p>
         </div>
+      </div>
+
+      {/* Live Backend Analytics, Daily Acquisition, Monitoring & Feedback */}
+      <AdminAnalyticsPanel />
+
+      {/* Clearly labelled legacy static snapshot (preserved without redesigning) */}
+      <div className="analytics-legacy-banner">
+        <strong>Illustrative Web Snapshot (Static Preview Data)</strong> — The cards below are the
+        existing sample layout values and are separate from the live MongoDB analytics reports above.
       </div>
 
       {/* Statistics Cards */}

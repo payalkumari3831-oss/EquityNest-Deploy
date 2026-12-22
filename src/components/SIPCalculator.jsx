@@ -1,11 +1,24 @@
 import "./SIPCalculator.css";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { trackEvent } from "../utils/analytics";
 
 function SIPCalculator() {
 
   const [monthly, setMonthly] = useState(1000);
   const [rate, setRate] = useState(12);
   const [years, setYears] = useState(5);
+  const didInteractRef = useRef(false);
+
+  useEffect(() => {
+    if (!didInteractRef.current) {
+      didInteractRef.current = true;
+      return;
+    }
+    const timer = setTimeout(() => {
+      trackEvent("sip_calculated", { page: "SIP Calculator" });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [monthly, rate, years]);
 
   const months = years * 12;
   const monthlyRate = rate / 12 / 100;

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { trackEvent } from '../utils/analytics';
 import './RecentTransactions.css';
 
 const initialTransactions = [
@@ -105,6 +106,7 @@ function RecentTransactions() {
     };
 
     setTransactions((prev) => [transaction, ...prev]);
+    trackEvent('transaction_added', { page: 'Transactions', label: transaction.type });
 
     setNewTransaction({
       name: '',

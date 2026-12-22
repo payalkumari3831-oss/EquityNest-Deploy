@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Search, Plus, Trash2 } from 'lucide-react';
+import { trackEvent } from '../utils/analytics';
 import './Watchlist.css';
 
 function Watchlist({ onViewStock }) {
@@ -76,6 +77,7 @@ function Watchlist({ onViewStock }) {
 
     if (!exists) {
       setStocks([...stocks, stock]);
+      trackEvent('watchlist_add', { page: 'Watchlist', label: 'stock_added' });
     }
 
   };

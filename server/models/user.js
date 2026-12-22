@@ -25,6 +25,28 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ["investor", "admin"],
     default: "investor"
+  },
+
+  phone: {
+    type: String,
+    trim: true,
+    default: ""
+  },
+
+  status: {
+    type: String,
+    enum: ["Active", "Inactive"],
+    default: "Active"
+  },
+
+  watchlist: {
+    type: [String],
+    default: []
+  },
+
+  learningProgress: {
+    type: [String],
+    default: []
   }
 
 }, {

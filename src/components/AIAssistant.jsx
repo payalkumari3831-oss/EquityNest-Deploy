@@ -1,9 +1,10 @@
+
 import { useState } from 'react';
 import { Bot, Send, User } from 'lucide-react';
+import { trackEvent } from '../utils/analytics';
 import './AIAssistant.css';
 
 function AIAssistant() {
-
   const [message, setMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -15,7 +16,6 @@ function AIAssistant() {
   ]);
 
   const handleSend = async () => {
-
     const userMessage = message.trim();
 
     if (!userMessage || isLoading) return;
@@ -27,20 +27,21 @@ function AIAssistant() {
 
     setMessage('');
     setIsLoading(true);
+    trackEvent('ai_prompt_sent', { page: 'AI Assistant' });
 
     try {
-
-      const response = await fetch('http://localhost:5000/api/chat', {
-        method: 'POST',
-
-        headers: {
-          'Content-Type': 'application/json'
-        },
-
-        body: JSON.stringify({
-          message: userMessage
-        })
-      });
+      const response = await fetch(
+        'http://192.168.1.6:5000/api/chat',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: userMessage
+          })
+        }
+      );
 
       const data = await response.json();
 
@@ -57,7 +58,6 @@ function AIAssistant() {
       ]);
 
     } catch (error) {
-
       setMessages(prev => [
         ...prev,
         {
@@ -67,9 +67,7 @@ function AIAssistant() {
       ]);
 
     } finally {
-
       setIsLoading(false);
-
     }
   };
 
@@ -90,18 +88,17 @@ function AIAssistant() {
         <div className="ai-chat-messages">
 
           {messages.map((msg, index) => (
-
-            <div className={`chat-message ${msg.role}`} key={index}>
-
+            <div
+              className={`chat-message ${msg.role}`}
+              key={index}
+            >
               {msg.role === 'bot'
                 ? <Bot size={20} />
                 : <User size={20} />
               }
 
               <span>{msg.text}</span>
-
             </div>
-
           ))}
 
           {isLoading && (
@@ -126,7 +123,10 @@ function AIAssistant() {
             }}
           />
 
-          <button onClick={handleSend} disabled={isLoading}>
+          <button
+            onClick={handleSend}
+            disabled={isLoading}
+          >
             <Send size={20} />
           </button>
 

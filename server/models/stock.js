@@ -30,6 +30,22 @@ const stockSchema = new mongoose.Schema({
   exchange: {
     type: String,
     default: "NSE"
+  },
+
+  sector: {
+    type: String,
+    trim: true,
+    default: "Equity"
+  },
+
+  high52W: {
+    type: Number,
+    min: 0
+  },
+
+  low52W: {
+    type: Number,
+    min: 0
   }
 
 }, {

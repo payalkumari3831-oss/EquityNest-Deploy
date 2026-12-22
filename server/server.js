@@ -1,91 +1,137 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
-dotenv.config();
-
-import dns from "node:dns";
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
-
 import express from "express";
 import cors from "cors";
-import { GoogleGenAI } from "@google/genai";
-
+import mongoose from "mongoose";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/auth.js";
 import stockRoutes from "./routes/stockRoutes.js";
+import portfolioRoutes from "./routes/portfolioRoutes.js";
+import transactionRoutes from "./routes/transactionRoutes.js";
+import learningRoutes from "./routes/learningRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
+import feedbackRoutes from "./routes/feedbackRoutes.js";
+import { monitoringMiddleware, recordServerError } from "./utils/monitoring.js";
 
-console.log(
-  "Mongo URI loaded:",
-  process.env.MONGO_URI?.startsWith("mongodb+srv://")
-);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load environment variables from server/.env
+dotenv.config({ path: path.resolve(__dirname, ".env") });
 
 const app = express();
+app.set("trust proxy", 1); // Resolve client req.ip behind Render's reverse proxy
+const PORT = process.env.PORT || 5000;
 
-app.use(cors());
-app.use(express.json());
+// Allowed frontend origins
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "http://localhost:5173",
+  "http://localhost:8081",
+  "http://localhost:19006"
+].filter(Boolean);
 
-// Connect MongoDB
-connectDB();
+// CORS configuration
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests without an Origin header (such as native mobile apps) or local dev origins
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/i.test(origin)
+      ) {
+        return callback(null, true);
+      }
 
-// Authentication Routes
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true
+  })
+);
+
+// JSON middleware & lightweight request/error monitoring
+app.use(express.json({ limit: "1mb" }));
+app.use(monitoringMiddleware);
+
+// Core API routes
 app.use("/api/auth", authRoutes);
-
-// Stock Management Routes
 app.use("/api/stocks", stockRoutes);
+app.use("/api/portfolio", portfolioRoutes);
+app.use("/api/transactions", transactionRoutes);
+app.use("/api/learning", learningRoutes);
+app.use("/api/chat", aiRoutes);
+app.use("/api/ai", aiRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/feedback", feedbackRoutes);
 
-// Gemini Configuration
-const apiKey = process.env.GEMINI_API_KEY;
+// Health-check endpoint (backward-compatible + uptime metadata)
+app.get("/api/health", (req, res) => {
+  const isConnected = mongoose.connection.readyState === 1;
 
-if (!apiKey) {
-  console.error("Gemini API key is missing. Check server/.env");
-  process.exit(1);
-}
-
-const ai = new GoogleGenAI({ apiKey });
-
-// Backend Health Check
-app.get("/", (req, res) => {
-  res.send("EquityNest AI Backend is running!");
+  res.status(isConnected ? 200 : 503).json({
+    status: isConnected ? "ok" : "error",
+    database: isConnected ? "connected" : "disconnected",
+    uptimeSeconds: Math.floor(process.uptime()),
+    memoryMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+    timestamp: new Date().toISOString()
+  });
 });
 
-// AI Chat API
-app.post("/api/chat", async (req, res) => {
-  try {
-    const { message } = req.body;
+// 404 JSON fallback for unknown API routes
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    message: `API endpoint not found: ${req.method} ${req.originalUrl}`
+  });
+});
 
-    if (!message || typeof message !== "string" || !message.trim()) {
-      return res.status(400).json({
-        error: "Please enter a valid message."
-      });
+// Global error handler returning clean JSON
+app.use((err, req, res, next) => {
+  recordServerError(err, req);
+  console.error("Unhandled API Error:", err?.message || err);
+  if (res.headersSent) return next(err);
+  res.status(err?.status || 500).json({
+    message: err?.message || "Internal server error."
+  });
+});
+
+let reconnectTimer = null;
+
+const scheduleReconnect = () => {
+  if (reconnectTimer) return;
+  reconnectTimer = setInterval(async () => {
+    if (mongoose.connection.readyState === 1) {
+      clearInterval(reconnectTimer);
+      reconnectTimer = null;
+      return;
     }
+    try {
+      await connectDB();
+      clearInterval(reconnectTimer);
+      reconnectTimer = null;
+    } catch {
+      // Keep retrying in background until Atlas becomes reachable
+    }
+  }, 15000);
+};
 
-    const response = await ai.interactions.create({
-      model: "gemini-3.8-flash",
-      input: `You are EquityNest AI, an investment education assistant.
+// Start server immediately and connect to MongoDB with background retry
+const startServer = async () => {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`EquityNest server running on port ${PORT}`);
+    console.log(`Health API: http://localhost:${PORT}/api/health`);
+  });
 
-Explain financial concepts in simple language.
-Help beginners understand stocks, mutual funds, SIPs and investing.
-Never promise guaranteed returns.
-Do not provide personalized financial advice.
-
-User question: ${message}`
-    });
-
-    res.json({
-      reply: response.output_text || "Please try again."
-    });
-
+  try {
+    await connectDB();
   } catch (error) {
-    console.error("Gemini API Error:", error.message);
-
-    res.status(500).json({
-      error: error.message
-    });
+    console.error("Initial MongoDB connection failed (server staying up, retrying in 15s):", error.message);
+    scheduleReconnect();
   }
-});
+};
 
-// Start Backend
-const PORT = 5000;
-
-app.listen(PORT, () => {
-  console.log("Gemini API Key Loaded:", Boolean(apiKey));
-  console.log(`EquityNest backend running on port ${PORT}`);
-});
+startServer();

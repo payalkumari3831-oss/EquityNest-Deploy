@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Update the Sitemap URL below if you connect a custom domain in Vercel.
+Sitemap: https://equitynestdeploy.vercel.app/sitemap.xml
