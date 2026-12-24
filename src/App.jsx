@@ -176,7 +176,7 @@ function App() {
         return (
           <div className="page-content">
             <h2>Help & Support</h2>
-            <p>Welcome to EquityNest support. Share your feedback or report an issue below.</p>
+            <p>Welcome to INVESQORA support. Share your feedback or report an issue below.</p>
             <FeedbackForm activePage="Help & Support" />
           </div>
         );

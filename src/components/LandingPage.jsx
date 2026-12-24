@@ -19,7 +19,7 @@ function LandingPage({ onGetStarted }) {
       <nav className="landing-navbar">
 
         <h2 className="landing-logo">
-          Equity<span>Nest</span>
+          INVES<span>QORA</span>
         </h2>
 
         <div className="landing-nav-links">
@@ -44,13 +44,13 @@ function LandingPage({ onGetStarted }) {
         <div className="hero-content">
 
           <span className="hero-tag">
-            SMART INVESTING PLATFORM
+            AI-POWERED FINTECH PLATFORM
           </span>
 
           <h1>
-            Invest Smarter.
+            Invest Beyond
             <br />
-            Grow <span>Your Wealth.</span>
+            the <span>Ordinary.</span>
           </h1>
 
           <p>
@@ -203,7 +203,7 @@ function LandingPage({ onGetStarted }) {
       <section className="about-section" id="about">
 
         <div>
-          <span>WHY EQUITYNEST?</span>
+          <span>WHY INVESQORA?</span>
 
           <h2>
             Your Financial Journey,
@@ -212,7 +212,7 @@ function LandingPage({ onGetStarted }) {
           </h2>
 
           <p>
-            EquityNest brings investment tracking,
+            INVESQORA brings investment tracking,
             market information, learning resources
             and intelligent assistance together
             in one platform.
@@ -233,15 +233,15 @@ function LandingPage({ onGetStarted }) {
       <footer className="landing-footer">
 
         <h2>
-          Equity<span>Nest</span>
+          INVES<span>QORA</span>
         </h2>
 
         <p>
-          Invest Smart. Build Wealth. Grow Together.
+          Invest Beyond the Ordinary.
         </p>
 
         <p className="copyright">
-          © 2026 EquityNest. All Rights Reserved.
+          © 2026 INVESQORA. All Rights Reserved.
         </p>
 
       </footer>

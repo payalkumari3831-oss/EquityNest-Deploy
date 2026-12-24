@@ -189,7 +189,7 @@ function LearningJourney() {
           <h1>Investment Learning Journey</h1>
 
           <p>
-            Learn investing step by step with EquityNest.
+            Learn investing step by step with INVESQORA.
           </p>
         </div>
 

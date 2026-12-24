@@ -41,7 +41,7 @@ function Login({ onLoginSuccess }) {
 
       trackEvent('login_success', { page: 'Login', label: 'web_local_login' });
 
-      alert('Login successful! Welcome to EquityNest.');
+      alert('Login successful! Welcome to INVESQORA.');
 
       onLoginSuccess?.(loggedInUser);
 
@@ -54,7 +54,7 @@ function Login({ onLoginSuccess }) {
 
   return (
     <div className="login-container">
-      <h2>EquityNest Login</h2>
+      <h2>INVESQORA Login</h2>
 
       <form onSubmit={handleLogin}>
         <input

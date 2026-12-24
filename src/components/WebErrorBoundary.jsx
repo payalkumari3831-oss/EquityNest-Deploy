@@ -62,7 +62,7 @@ class WebErrorBoundary extends React.Component {
                 cursor: 'pointer',
               }}
             >
-              Reload EquityNest
+              Reload INVESQORA
             </button>
           </div>
         </div>

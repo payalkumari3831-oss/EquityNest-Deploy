@@ -78,7 +78,7 @@ function AdminDashboard({ onNavigate }) {
       <div className="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
-          <p>Monitor live analytics, acquisition, errors, feedback, and manage EquityNest.</p>
+          <p>Monitor live analytics, acquisition, errors, feedback, and manage INVESQORA.</p>
         </div>
       </div>
 
@@ -206,7 +206,7 @@ function AdminDashboard({ onNavigate }) {
             <div className="activity-dot" />
             <div>
               <h4>New user registered</h4>
-              <p>A new user joined EquityNest.</p>
+              <p>A new user joined INVESQORA.</p>
             </div>
             <span>2 min ago</span>
           </div>

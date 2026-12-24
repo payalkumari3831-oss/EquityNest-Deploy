@@ -122,7 +122,7 @@ const scheduleReconnect = () => {
 // Start server immediately and connect to MongoDB with background retry
 const startServer = async () => {
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`EquityNest server running on port ${PORT}`);
+    console.log(`INVESQORA server running on port ${PORT}`);
     console.log(`Health API: http://localhost:${PORT}/api/health`);
   });
 

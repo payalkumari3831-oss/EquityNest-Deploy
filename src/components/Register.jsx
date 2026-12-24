@@ -51,7 +51,7 @@ function Register({ onRegisterSuccess }) {
 
   return (
     <div>
-      <h2>Create EquityNest Account</h2>
+      <h2>Create INVESQORA Account</h2>
 
       <form onSubmit={handleRegister}>
         <input

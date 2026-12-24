@@ -237,7 +237,7 @@ router.post("/", optionalAuth, async (req, res) => {
         ? "Explain concepts in clear, jargon-free beginner-friendly terms with practical examples in INR."
         : "Provide concise, structured, risk-aware institutional fintech guidance in INR.";
 
-    const systemInstruction = `You are EquityNest AI, an educational fintech portfolio & stock market assistant for Indian retail investors. ${modeGuidance} Never fabricate live stock prices or guarantee returns, and include a brief educational disclaimer when giving portfolio suggestions. Context: ${contextSummary}`;
+    const systemInstruction = `You are INVESQORA AI, an educational fintech portfolio & stock market assistant for Indian retail investors. ${modeGuidance} Never fabricate live stock prices or guarantee returns, and include a brief educational disclaimer when giving portfolio suggestions. Context: ${contextSummary}`;
 
     const gemini = await callGemini(message, systemInstruction);
 
@@ -260,7 +260,7 @@ router.post("/", optionalAuth, async (req, res) => {
     } else if (lower.includes("beginner") || lower.includes("start") || lower.includes("metric")) {
       fallbackReply = `Beginner Equity Guide (Local Engine):\n\n1. Start with diversified index ETFs or large-cap leaders before concentrated stock bets.\n2. Evaluate 4 core fundamentals: Revenue growth consistency, ROE (>15%), Debt-to-Equity (<1.0), and P/E vs sector peers.\n3. Keep an emergency cash buffer before investing in equities.\n4. Track your progress in the Learning Journey module.`;
     } else {
-      fallbackReply = `EquityNest Portfolio Advisory (Local Engine):\n\nRegarding "${message}":\n• Tracked Portfolio: ₹${metrics.totalValue.toLocaleString("en-IN")} across ${metrics.positionCount} positions (${metrics.riskLevel} risk, score ${metrics.diversificationScore}/100).\n• Key Observation: ${metrics.riskFactors[0]}\n• Guidance: ${metrics.recommendations[0]}`;
+      fallbackReply = `INVESQORA Portfolio Advisory (Local Engine):\n\nRegarding "${message}":\n• Tracked Portfolio: ₹${metrics.totalValue.toLocaleString("en-IN")} across ${metrics.positionCount} positions (${metrics.riskLevel} risk, score ${metrics.diversificationScore}/100).\n• Key Observation: ${metrics.riskFactors[0]}\n• Guidance: ${metrics.recommendations[0]}`;
     }
 
     return res.status(200).json({
@@ -285,7 +285,7 @@ router.post("/risk-analysis", optionalAuth, async (req, res) => {
 
     const gemini = await callGemini(
       prompt,
-      "You are EquityNest Risk Engine. Be concise, quantitative, and educational. Do not invent prices."
+      "You are INVESQORA Risk Engine. Be concise, quantitative, and educational. Do not invent prices."
     );
 
     res.status(200).json({

@@ -16,7 +16,7 @@ function AIInvestmentAssistant() {
   const [messages, setMessages] = useState([
     {
       role: 'ai',
-      text: 'Hello! Welcome to EquityNest AI Assistant. I can help you understand investments, stocks, portfolio performance and risk. How can I help you today?'
+      text: 'Hello! Welcome to INVESQORA AI Assistant. I can help you understand investments, stocks, portfolio performance and risk. How can I help you today?'
     }
   ]);
 
@@ -105,7 +105,7 @@ function AIInvestmentAssistant() {
         </div>
 
         <div>
-          <h2>Welcome to EquityNest AI</h2>
+          <h2>Welcome to INVESQORA AI</h2>
           <p>
             Get investment education, portfolio guidance
             and insights through an intelligent assistant.
@@ -149,7 +149,7 @@ function AIInvestmentAssistant() {
           </div>
 
           <div>
-            <h3>EquityNest Assistant</h3>
+            <h3>INVESQORA Assistant</h3>
             <span>Investment Support</span>
           </div>
 

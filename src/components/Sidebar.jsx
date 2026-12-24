@@ -30,7 +30,7 @@ function Sidebar({ activePage, setActivePage }) {
     <aside className="sidebar">
 
       <h2 className="logo">
-        Equity<span>Nest</span>
+        INVES<span>QORA</span>
       </h2>
 
       <nav className="sidebar-nav">
@@ -82,8 +82,8 @@ function Sidebar({ activePage, setActivePage }) {
       </nav>
 
       <div className="sidebar-footer">
-        <p>© 2026 EquityNest</p>
-        <small>Invest Smart. Grow Wealth.</small>
+        <p>© 2026 INVESQORA</p>
+        <small>Invest Beyond the Ordinary.</small>
       </div>
 
     </aside>

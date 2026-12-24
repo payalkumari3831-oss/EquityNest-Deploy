@@ -11,7 +11,7 @@ function AIAssistant() {
   const [messages, setMessages] = useState([
     {
       role: 'bot',
-      text: 'Hello! Welcome to EquityNest AI Assistant. How can I help you today?'
+      text: 'Hello! Welcome to INVESQORA AI Assistant. How can I help you today?'
     }
   ]);
 
@@ -62,7 +62,7 @@ function AIAssistant() {
         ...prev,
         {
           role: 'bot',
-          text: error.message || 'Unable to connect to EquityNest AI. Please try again.'
+          text: error.message || 'Unable to connect to INVESQORA AI. Please try again.'
         }
       ]);
 
@@ -78,7 +78,7 @@ function AIAssistant() {
         <Bot size={30} />
 
         <div>
-          <h2>EquityNest AI Assistant</h2>
+          <h2>INVESQORA AI Assistant</h2>
           <p>Your smart investment companion</p>
         </div>
       </div>
@@ -104,7 +104,7 @@ function AIAssistant() {
           {isLoading && (
             <div className="chat-message bot">
               <Bot size={20} />
-              <span>EquityNest AI is thinking...</span>
+              <span>INVESQORA AI is thinking...</span>
             </div>
           )}
 

@@ -1,7 +1,7 @@
 /**
- * Privacy-safe EquityNest Web Analytics & Error Monitoring Utility
+ * Privacy-safe INVESQORA Web Analytics & Error Monitoring Utility
  * - Lazily initializes Google Analytics 4 (gtag.js) ONLY when a valid VITE_GA_MEASUREMENT_ID (G-*) is set.
- * - Sends non-PII events to the EquityNest Express endpoint (POST /api/analytics/event).
+ * - Sends non-PII events to the INVESQORA Express endpoint (POST /api/analytics/event).
  * - Never sends passwords, emails, JWTs, prompt bodies, or financial amounts.
  * - Separates demo/preview traffic using isDemo flag.
  */
@@ -160,7 +160,7 @@ export function trackEvent(eventType, options = {}) {
       });
     } else {
       window.gtag('event', eventType, {
-        page_title: page || 'EquityNest',
+        page_title: page || 'INVESQORA',
         event_label: label || undefined,
       });
     }
@@ -182,7 +182,7 @@ export function trackPageView(pageName) {
   if (IS_VALID_GA_ID && typeof window.gtag === 'function' && !IS_PREVIEW_BUILD) {
     const slug = safePage.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     window.gtag('event', 'page_view', {
-      page_title: `EquityNest — ${safePage}`,
+      page_title: `INVESQORA — ${safePage}`,
       page_path: `/${slug || 'home'}`,
     });
   }

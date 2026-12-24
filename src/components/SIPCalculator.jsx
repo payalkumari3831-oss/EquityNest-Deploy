@@ -44,7 +44,7 @@ function SIPCalculator() {
 
       <h1>SIP Investment Calculator</h1>
 
-      <p>Plan your financial future with EquityNest.</p>
+      <p>Plan your financial future with INVESQORA.</p>
 
       <div className="sip-inputs">
 
