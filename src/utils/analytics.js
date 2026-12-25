@@ -18,10 +18,18 @@ let gaInitialized = false;
 let errorListenersInstalled = false;
 
 export function getWebApiBaseUrl() {
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
   try {
     const override = window.localStorage.getItem(API_OVERRIDE_KEY)?.trim();
     if (override) {
-      return override.replace(/\/+$/, '');
+      const isLocalOverride = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(override);
+      // Allow localhost/127.0.0.1 overrides only while running locally; ignore stale dev overrides in production
+      if (!isLocalOverride || isLocalHost) {
+        return override.replace(/\/+$/, '');
+      }
     }
   } catch {
     // Ignore storage access errors
@@ -30,7 +38,7 @@ export function getWebApiBaseUrl() {
   if (envUrl) {
     return envUrl.replace(/\/+$/, '');
   }
-  if (typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)) {
+  if (isLocalHost) {
     return 'http://localhost:5000/api';
   }
   return '';

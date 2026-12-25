@@ -31,7 +31,7 @@ function formatUptime(seconds = 0) {
 
 function AdminAnalyticsPanel() {
   const [token, setToken] = useState(() => getAdminApiToken());
-  const [apiUrl, setApiUrl] = useState(() => getWebApiBaseUrl() || 'http://localhost:5000/api');
+  const [apiUrl, setApiUrl] = useState(() => getWebApiBaseUrl());
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
@@ -100,9 +100,12 @@ function AdminAnalyticsPanel() {
     setAuthError('');
     setAuthLoading(true);
     const cleanUrl = apiUrl.trim().replace(/\/+$/, '');
-    setWebApiBaseUrlOverride(cleanUrl);
+    const envUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
     try {
+      if (!cleanUrl) {
+        throw new Error('Backend API URL is required.');
+      }
       const res = await fetch(`${cleanUrl}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -114,6 +117,11 @@ function AdminAnalyticsPanel() {
       }
       if (data.user?.role !== 'admin') {
         throw new Error('This account does not have administrator privileges.');
+      }
+      if (envUrl && cleanUrl === envUrl) {
+        setWebApiBaseUrlOverride('');
+      } else {
+        setWebApiBaseUrlOverride(cleanUrl);
       }
       setAdminApiToken(data.token);
       setToken(data.token);
