@@ -27,12 +27,24 @@ app.set("trust proxy", 1); // Resolve client req.ip behind Render's reverse prox
 const PORT = process.env.PORT || 5000;
 
 // Allowed frontend origins
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  "http://localhost:5173",
-  "http://localhost:8081",
-  "http://localhost:19006"
-].filter(Boolean);
+const normalizeOrigin = (value) => String(value || "").trim().replace(/\/+$/, "");
+
+const envOrigins = String(process.env.CLIENT_URL || "")
+  .split(",")
+  .map(normalizeOrigin)
+  .filter((origin) => origin && origin !== "*");
+
+const allowedOrigins = Array.from(
+  new Set([
+    ...envOrigins,
+    "https://equitynestdeploy.vercel.app",
+    "https://invesqora.cv",
+    "https://www.invesqora.cv",
+    "http://localhost:5173",
+    "http://localhost:8081",
+    "http://localhost:19006"
+  ])
+);
 
 // CORS configuration
 app.use(
@@ -41,13 +53,15 @@ app.use(
       // Allow requests without an Origin header (such as native mobile apps) or local dev origins
       if (
         !origin ||
-        allowedOrigins.includes(origin) ||
+        allowedOrigins.includes(normalizeOrigin(origin)) ||
         /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/i.test(origin)
       ) {
         return callback(null, true);
       }
 
-      return callback(new Error("Not allowed by CORS"));
+      const corsError = new Error("Not allowed by CORS");
+      corsError.status = 403;
+      return callback(corsError);
     },
     credentials: true
   })

@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { Bot, Send, User } from 'lucide-react';
-import { trackEvent } from '../utils/analytics';
+import { getWebApiBaseUrl, trackEvent } from '../utils/analytics';
 import './AIAssistant.css';
 
 function AIAssistant() {
@@ -30,8 +30,13 @@ function AIAssistant() {
     trackEvent('ai_prompt_sent', { page: 'AI Assistant' });
 
     try {
+      const apiBaseUrl = getWebApiBaseUrl();
+      if (!apiBaseUrl) {
+        throw new Error('INVESQORA AI backend URL is not configured.');
+      }
+
       const response = await fetch(
-        'http://192.168.1.6:5000/api/chat',
+        `${apiBaseUrl}/chat`,
         {
           method: 'POST',
           headers: {
