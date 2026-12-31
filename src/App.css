@@ -3126,6 +3126,30 @@
   color: #6546c7;
 }
 
+/* Medium Desktop / Compact Laptop (961px - 1340px) */
+@media (min-width: 961px) and (max-width: 1340px) {
+  .main-content {
+    padding: 24px 28px;
+  }
+
+  .topbar {
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .topbar-title h2 {
+    font-size: 19px;
+  }
+
+  .topbar-search {
+    width: 210px;
+  }
+
+  .topbar-profile {
+    max-width: 190px;
+  }
+}
+
 /* Tablet & Mobile Collapsible Drawer (<= 960px) */
 @media (max-width: 960px) {
   .app-container {

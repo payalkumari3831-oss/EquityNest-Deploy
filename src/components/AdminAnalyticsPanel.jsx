@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -44,21 +44,34 @@ function AdminAnalyticsPanel() {
   const [acquisition, setAcquisition] = useState(null);
   const [monitoring, setMonitoring] = useState(null);
   const [feedbackData, setFeedbackData] = useState(null);
+  const requestIdRef = useRef(0);
+  const abortRef = useRef(null);
 
   const loadReports = useCallback(async (activeToken, activeDays) => {
     const base = getWebApiBaseUrl();
     if (!activeToken || !base) return;
+
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const reqId = ++requestIdRef.current;
+
     setLoading(true);
     setErrorMsg('');
 
     const headers = { Authorization: `Bearer ${activeToken}` };
+    const fetchOpts = { headers, signal: controller.signal };
     try {
       const [sumRes, acqRes, monRes, fbRes] = await Promise.all([
-        fetch(`${base}/analytics/admin/summary?days=${activeDays}`, { headers }),
-        fetch(`${base}/analytics/admin/acquisition?days=${activeDays}`, { headers }),
-        fetch(`${base}/analytics/admin/monitoring`, { headers }),
-        fetch(`${base}/feedback/admin`, { headers }),
+        fetch(`${base}/analytics/admin/summary?days=${activeDays}`, fetchOpts),
+        fetch(`${base}/analytics/admin/acquisition?days=${activeDays}`, fetchOpts),
+        fetch(`${base}/analytics/admin/monitoring`, fetchOpts),
+        fetch(`${base}/feedback/admin`, fetchOpts),
       ]);
+
+      if (reqId !== requestIdRef.current) return;
 
       if ([sumRes, acqRes, monRes, fbRes].some((r) => r.status === 401 || r.status === 403)) {
         setAdminApiToken('');
@@ -78,14 +91,19 @@ function AdminAnalyticsPanel() {
         fbRes.json(),
       ]);
 
+      if (reqId !== requestIdRef.current) return;
+
       setSummary(sumJson);
       setAcquisition(acqJson);
       setMonitoring(monJson);
       setFeedbackData(fbJson);
     } catch (err) {
+      if (err?.name === 'AbortError' || reqId !== requestIdRef.current) return;
       setErrorMsg(err.message || 'Unable to load live analytics from backend.');
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -93,6 +111,11 @@ function AdminAnalyticsPanel() {
     if (token) {
       loadReports(token, days);
     }
+    return () => {
+      if (abortRef.current) {
+        abortRef.current.abort();
+      }
+    };
   }, [token, days, loadReports]);
 
   const handleAdminSignIn = async (e) => {

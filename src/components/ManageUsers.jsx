@@ -327,7 +327,7 @@ function ManageUsers() {
           </div>
         ) : (
           <div className="cms-table-wrap">
-            <table className="cms-table">
+            <table className="cms-table users-table">
               <thead>
                 <tr>
                   <th>User Details</th>
@@ -358,7 +358,7 @@ function ManageUsers() {
                         {user.role}
                       </span>
                     </td>
-                    <td>{user.joined}</td>
+                    <td className="user-joined-cell">{user.joined}</td>
                     <td>
                       <span className={`cms-badge ${user.status === 'Active' ? 'active' : 'inactive'}`}>
                         {user.status}

@@ -45,6 +45,17 @@ export default function CmsPagesManager({ token }) {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (!editing) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setEditing(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editing]);
+
   const openEdit = (page) => {
     setNotice(null);
     setEditing({
@@ -197,11 +208,27 @@ export default function CmsPagesManager({ token }) {
       )}
 
       {editing ? (
-        <div className="cms-modal-overlay">
-          <form className="cms-modal" onSubmit={handleSave}>
+        <div
+          className="cms-modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditing(null);
+          }}
+        >
+          <form
+            className="cms-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cms-page-modal-title"
+            onSubmit={handleSave}
+          >
             <div className="cms-modal-head">
-              <h3>{editing._id ? `Edit Page: ${editing.title}` : 'Create CMS Page'}</h3>
-              <button type="button" className="cms-btn cms-btn-secondary" onClick={() => setEditing(null)}>
+              <h3 id="cms-page-modal-title">{editing._id ? `Edit Page: ${editing.title}` : 'Create CMS Page'}</h3>
+              <button
+                type="button"
+                className="cms-btn cms-btn-secondary"
+                aria-label="Close modal"
+                onClick={() => setEditing(null)}
+              >
                 <X size={16} />
               </button>
             </div>

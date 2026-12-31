@@ -147,6 +147,38 @@
   border: 1px solid #e4e7f2;
   padding: 3px 8px;
   border-radius: 7px;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.user-joined-cell {
+  white-space: nowrap;
+}
+
+.users-table {
+  min-width: 600px;
+}
+
+@media (max-width: 1360px) {
+  .users-table th,
+  .users-table td {
+    padding: 10px 10px;
+    font-size: 13px;
+  }
+
+  .user-profile strong {
+    font-size: 13px;
+  }
+
+  .user-profile small {
+    font-size: 11.5px;
+  }
+
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 12.5px;
+  }
 }
 
 /* Profile Modal Details */

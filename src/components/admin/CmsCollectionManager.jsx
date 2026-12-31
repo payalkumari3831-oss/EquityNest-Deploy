@@ -192,11 +192,11 @@ export default function CmsCollectionManager({
       </div>
 
       {loading ? (
-        <div className="cms-empty">Loading {title.toLowerCase()} from MongoDB...</div>
+        <div className="cms-empty">Loading {title === 'FAQs' ? 'FAQs' : title.toLowerCase()} from MongoDB...</div>
       ) : filtered.length === 0 ? (
         <div className="cms-empty">
           <span className="cms-empty-icon"><FolderOpen size={22} /></span>
-          <h4>{items.length === 0 ? `No ${title.toLowerCase()} yet` : 'No matching records'}</h4>
+          <h4>{items.length === 0 ? `No ${title === 'FAQs' ? 'FAQs' : title.toLowerCase()} yet` : 'No matching records'}</h4>
           <p>
             {items.length === 0
               ? 'We do not show placeholder content. Add your first real record to publish it live.'
