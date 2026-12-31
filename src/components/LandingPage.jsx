@@ -10,12 +10,13 @@ import {
 
 import './LandingPage.css';
 
-function LandingPage({ onGetStarted }) {
+function LandingPage({ onGetStarted, embedded = false }) {
 
   return (
     <div className="landing-page">
 
       {/* NAVBAR */}
+      {!embedded && (
       <nav className="landing-navbar">
 
         <h2 className="landing-logo">
@@ -36,6 +37,7 @@ function LandingPage({ onGetStarted }) {
         </button>
 
       </nav>
+      )}
 
 
       {/* HERO SECTION */}
@@ -230,6 +232,7 @@ function LandingPage({ onGetStarted }) {
 
 
       {/* FOOTER */}
+      {!embedded && (
       <footer className="landing-footer">
 
         <h2>
@@ -245,6 +248,7 @@ function LandingPage({ onGetStarted }) {
         </p>
 
       </footer>
+      )}
 
     </div>
   );

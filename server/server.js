@@ -14,6 +14,8 @@ import aiRoutes from "./routes/aiRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
+import cmsPublicRoutes from "./routes/cmsPublicRoutes.js";
+import cmsAdminRoutes from "./routes/cmsAdminRoutes.js";
 import { monitoringMiddleware, recordServerError } from "./utils/monitoring.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -82,6 +84,8 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/feedback", feedbackRoutes);
+app.use("/api/cms", cmsPublicRoutes);
+app.use("/api/admin/cms", cmsAdminRoutes);
 
 // Health-check endpoint (backward-compatible + uptime metadata)
 app.get("/api/health", (req, res) => {

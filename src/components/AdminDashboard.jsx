@@ -1,275 +1,268 @@
+import { useEffect, useState } from 'react';
 import {
-  Users,
-  TrendingUp,
-  IndianRupee,
   Activity,
-  UserCog,
+  BarChart3,
+  Briefcase,
+  FileText,
+  Globe,
+  HelpCircle,
+  Image,
+  Inbox,
+  LayoutDashboard,
+  MessageSquareQuote,
   PackagePlus,
-  ReceiptText
+  ReceiptText,
+  Settings,
+  UserCog,
+  Users,
 } from 'lucide-react';
-
 import AdminAnalyticsPanel from './AdminAnalyticsPanel';
+import ManageUsers from './ManageUsers';
+import ManageStocks from './ManageStocks';
+import ManageTransactions from './ManageTransactions';
+import CmsPagesManager from './admin/CmsPagesManager';
+import CmsCollectionManager from './admin/CmsCollectionManager';
+import CmsInquiriesManager from './admin/CmsInquiriesManager';
+import CmsMediaLibrary from './admin/CmsMediaLibrary';
+import CmsSiteSettings from './admin/CmsSiteSettings';
+import { cmsAdminFetch } from './admin/cmsApi';
+import { useAuth } from '../context/AuthContext';
 import './AdminDashboard.css';
+import './admin/AdminCms.css';
 
-function AdminDashboard({ onNavigate }) {
+const TABS = [
+  { id: 'overview', label: 'Overview & Analytics', icon: BarChart3 },
+  { id: 'pages', label: 'Pages CMS', icon: FileText },
+  { id: 'blog', label: 'Blog / Insights', icon: Globe },
+  { id: 'careers', label: 'Careers', icon: Briefcase },
+  { id: 'partners', label: 'Partners', icon: Users },
+  { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote },
+  { id: 'faqs', label: 'FAQs', icon: HelpCircle },
+  { id: 'inquiries', label: 'Inquiries', icon: Inbox },
+  { id: 'media', label: 'Media Library', icon: Image },
+  { id: 'settings', label: 'Site Settings', icon: Settings },
+  { id: 'users', label: 'Users', icon: UserCog },
+  { id: 'stocks', label: 'Stocks', icon: PackagePlus },
+  { id: 'transactions', label: 'Transactions', icon: ReceiptText },
+];
 
-  const stats = [
-    {
-      title: 'Total Users',
-      value: '2,450',
-      change: '+12.5%',
-      icon: Users
-    },
-    {
-      title: 'Total Stocks',
-      value: '156',
-      change: '+8.2%',
-      icon: TrendingUp
-    },
-    {
-      title: 'Transactions',
-      value: '8,920',
-      change: '+15.8%',
-      icon: Activity
-    },
-    {
-      title: 'Platform Revenue',
-      value: '₹4.8L',
-      change: '+10.3%',
-      icon: IndianRupee
-    }
-  ];
+function AdminDashboard() {
+  const { token } = useAuth();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [liveStats, setLiveStats] = useState(null);
+  const [cmsOverview, setCmsOverview] = useState(null);
+  const [statsError, setStatsError] = useState('');
 
-  const growthData = [
-    { month: 'Jan', users: 1200 },
-    { month: 'Feb', users: 1450 },
-    { month: 'Mar', users: 1600 },
-    { month: 'Apr', users: 1750 },
-    { month: 'May', users: 1950 },
-    { month: 'Jun', users: 2200 },
-    { month: 'Jul', users: 2450 }
-  ];
-
-  const quickActions = [
-    {
-      title: 'Manage Users',
-      description: 'View and manage registered users',
-      icon: UserCog,
-      page: 'Manage Users'
-    },
-    {
-      title: 'Manage Stocks',
-      description: 'Add, update and remove stocks',
-      icon: PackagePlus,
-      page: 'Manage Stocks'
-    },
-    {
-      title: 'Manage Transactions',
-      description: 'Monitor platform transactions',
-      icon: ReceiptText,
-      page: 'Manage Transactions'
-    }
-  ];
+  useEffect(() => {
+    let active = true;
+    setStatsError('');
+    Promise.all([
+      cmsAdminFetch('/admin/stats', {}, token),
+      cmsAdminFetch('/admin/cms/overview', {}, token),
+    ])
+      .then(([statsRes, cmsRes]) => {
+        if (!active) return;
+        setLiveStats(statsRes);
+        setCmsOverview(cmsRes);
+      })
+      .catch((err) => {
+        if (active) setStatsError(err.message || 'Unable to load live admin stats.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, activeTab]);
 
   return (
     <div className="admin-dashboard">
-
-      {/* Page Heading */}
       <div className="admin-header">
         <div>
-          <h1>Admin Dashboard</h1>
-          <p>Monitor live analytics, acquisition, errors, feedback, and manage INVESQORA.</p>
+          <h1>INVESQORA Admin &amp; CMS Portal</h1>
+          <p>
+            Manage live platform analytics, users, stocks, transactions, website pages, media,
+            and inquiries directly in MongoDB.
+          </p>
         </div>
       </div>
 
-      {/* Live Backend Analytics, Daily Acquisition, Monitoring & Feedback */}
-      <AdminAnalyticsPanel />
-
-      {/* Clearly labelled legacy static snapshot (preserved without redesigning) */}
-      <div className="analytics-legacy-banner">
-        <strong>Illustrative Web Snapshot (Static Preview Data)</strong> — The cards below are the
-        existing sample layout values and are separate from the live MongoDB analytics reports above.
-      </div>
-
-      {/* Statistics Cards */}
-      <div className="admin-stats-grid">
-
-        {stats.map((stat, index) => {
-          const Icon = stat.icon;
-
-          return (
-            <div className="admin-stat-card" key={index}>
-
-              <div className="admin-stat-top">
-
-                <div className="admin-stat-icon">
-                  <Icon size={22} />
-                </div>
-
-                <span className="admin-stat-change">
-                  {stat.change}
-                </span>
-
-              </div>
-
-              <h3>{stat.value}</h3>
-              <p>{stat.title}</p>
-
-            </div>
-          );
-        })}
-
-      </div>
-
-      {/* User Growth Chart */}
-      <div className="admin-section-card">
-
-        <div className="admin-section-heading">
-          <div>
-            <h2>User Growth</h2>
-            <p>Monthly platform user growth</p>
-          </div>
-        </div>
-
-        <div className="user-growth-chart">
-
-          {growthData.map((item, index) => (
-
-            <div className="growth-bar-item" key={index}>
-
-              <span className="growth-value">
-                {item.users.toLocaleString('en-IN')}
-              </span>
-
-              <div className="growth-bar-container">
-
-                <div
-                  className="growth-bar"
-                  style={{
-                    height: `${(item.users / 2500) * 100}%`
-                  }}
-                />
-
-              </div>
-
-              <span className="growth-month">
-                {item.month}
-              </span>
-
-            </div>
-
-          ))}
-
-        </div>
-
-      </div>
-
-      {/* Platform Overview */}
-      <div className="admin-section-card">
-
-        <h2>Platform Overview</h2>
-
-        <div className="platform-overview-grid">
-
-          <div className="overview-item">
-            <span>Active Users</span>
-            <h3>2,180</h3>
-          </div>
-
-          <div className="overview-item">
-            <span>Inactive Users</span>
-            <h3>270</h3>
-          </div>
-
-          <div className="overview-item">
-            <span>Buy Orders</span>
-            <h3>5,620</h3>
-          </div>
-
-          <div className="overview-item">
-            <span>Sell Orders</span>
-            <h3>3,300</h3>
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* Recent Activities */}
-      <div className="admin-section-card">
-
-        <h2>Recent Activities</h2>
-
-        <div className="admin-activity-list">
-
-          <div className="admin-activity-item">
-            <div className="activity-dot" />
-            <div>
-              <h4>New user registered</h4>
-              <p>A new user joined INVESQORA.</p>
-            </div>
-            <span>2 min ago</span>
-          </div>
-
-          <div className="admin-activity-item">
-            <div className="activity-dot" />
-            <div>
-              <h4>Stock transaction completed</h4>
-              <p>A stock purchase was successfully completed.</p>
-            </div>
-            <span>15 min ago</span>
-          </div>
-
-          <div className="admin-activity-item">
-            <div className="activity-dot" />
-            <div>
-              <h4>New stock added</h4>
-              <p>A new stock was added to the platform.</p>
-            </div>
-            <span>1 hour ago</span>
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* Quick Actions */}
-      <div className="admin-section-card">
-
-        <h2>Quick Actions</h2>
-
-        <div className="quick-actions-grid">
-
-          {quickActions.map((action, index) => {
-
-            const Icon = action.icon;
-
+      <div className="cms-portal">
+        <div className="cms-tabs" role="tablist" aria-label="Admin and CMS sections">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
             return (
-
-              <div className="quick-action-card" key={index}>
-
-                <div className="quick-action-icon">
-                  <Icon size={25} />
-                </div>
-
-                <h3>{action.title}</h3>
-
-                <p>{action.description}</p>
-
-                <button onClick={() => onNavigate(action.page)}>
-                  Open →
-                </button>
-
-              </div>
-
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                className={`cms-tab ${activeTab === tab.id ? 'active' : ''}`}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                <Icon size={15} />
+                {tab.label}
+              </button>
             );
-
           })}
-
         </div>
 
-      </div>
+        {activeTab === 'overview' && (
+          <>
+            {statsError ? <div className="cms-notice error">{statsError}</div> : null}
 
+            <div className="cms-card">
+              <div className="cms-card-head">
+                <div>
+                  <h2 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <LayoutDashboard size={20} color="#6546C7" /> Live Platform &amp; CMS Summary
+                  </h2>
+                  <p>Real-time MongoDB counts (zero static placeholder numbers).</p>
+                </div>
+                <Activity size={18} color="#6546C7" />
+              </div>
+
+              <div className="cms-kpi-strip">
+                <div className="cms-kpi"><span>Total Users</span><strong>{liveStats ? liveStats.totalUsers : '—'}</strong></div>
+                <div className="cms-kpi"><span>Active Users</span><strong>{liveStats ? liveStats.activeUsers : '—'}</strong></div>
+                <div className="cms-kpi"><span>Stocks</span><strong>{liveStats ? liveStats.totalStocks : '—'}</strong></div>
+                <div className="cms-kpi"><span>Transactions</span><strong>{liveStats ? liveStats.totalTransactions : '—'}</strong></div>
+                <div className="cms-kpi"><span>Published Pages</span><strong>{cmsOverview ? `${cmsOverview.counts.pagesPublished}/${cmsOverview.counts.pagesTotal}` : '—'}</strong></div>
+                <div className="cms-kpi"><span>Published Posts</span><strong>{cmsOverview ? cmsOverview.counts.postsPublished : '—'}</strong></div>
+                <div className="cms-kpi"><span>Open Jobs</span><strong>{cmsOverview ? cmsOverview.counts.jobsOpen : '—'}</strong></div>
+                <div className="cms-kpi"><span>New Inquiries</span><strong>{cmsOverview ? cmsOverview.counts.inquiriesNew : '—'}</strong></div>
+                <div className="cms-kpi"><span>Media Assets</span><strong>{cmsOverview ? cmsOverview.counts.mediaTotal : '—'}</strong></div>
+              </div>
+            </div>
+
+            <AdminAnalyticsPanel />
+          </>
+        )}
+
+        {activeTab === 'pages' && <CmsPagesManager token={token} />}
+
+        {activeTab === 'blog' && (
+          <CmsCollectionManager
+            token={token}
+            title="Blog / Insights"
+            subtitle="Create and publish Markdown articles for /blog."
+            endpoint="posts"
+            listKey="posts"
+            primaryField="title"
+            secondaryField="category"
+            emptyDefaults={{ title: '', slug: '', excerpt: '', contentMarkdown: '', coverImageUrl: '', category: 'Insights', tags: '', authorName: 'INVESQORA Team', readTimeMinutes: 4, status: 'draft' }}
+            fields={[
+              { name: 'title', label: 'Article Title', required: true },
+              { name: 'slug', label: 'Slug (optional — auto-generated from title)' },
+              { name: 'category', label: 'Category', placeholder: 'Insights / Guides / Updates' },
+              { name: 'authorName', label: 'Author Name' },
+              { name: 'readTimeMinutes', label: 'Read Time (minutes)', type: 'number' },
+              { name: 'coverImageUrl', label: 'Cover Image URL (HTTPS)', type: 'url' },
+              { name: 'excerpt', label: 'Short Excerpt', type: 'textarea' },
+              { name: 'contentMarkdown', label: 'Article Body (Markdown)', type: 'textarea', required: true },
+              { name: 'tags', label: 'Tags (comma-separated)', type: 'csv' },
+              { name: 'status', label: 'Status', type: 'select', options: ['draft', 'published'] },
+            ]}
+          />
+        )}
+
+        {activeTab === 'careers' && (
+          <CmsCollectionManager
+            token={token}
+            title="Careers"
+            subtitle="Manage open, closed, or draft job postings for /careers."
+            endpoint="careers"
+            listKey="jobs"
+            primaryField="title"
+            secondaryField="department"
+            statusOptions={['draft', 'open', 'closed']}
+            emptyDefaults={{ title: '', department: 'Engineering', location: 'Remote / India', employmentType: 'Full-time', experienceLevel: '', summary: '', responsibilities: '', requirements: '', applyEmail: '', applyUrl: '', status: 'draft' }}
+            fields={[
+              { name: 'title', label: 'Job Title', required: true },
+              { name: 'department', label: 'Department' },
+              { name: 'location', label: 'Location' },
+              { name: 'employmentType', label: 'Employment Type', type: 'select', options: ['Full-time', 'Part-time', 'Internship', 'Contract'] },
+              { name: 'experienceLevel', label: 'Experience Level' },
+              { name: 'summary', label: 'Summary', type: 'textarea' },
+              { name: 'responsibilities', label: 'Responsibilities (one per line)', type: 'lines' },
+              { name: 'requirements', label: 'Requirements (one per line)', type: 'lines' },
+              { name: 'applyEmail', label: 'Apply Email', type: 'email' },
+              { name: 'applyUrl', label: 'External Apply URL (HTTPS)', type: 'url' },
+              { name: 'status', label: 'Status', type: 'select', options: ['draft', 'open', 'closed'] },
+            ]}
+          />
+        )}
+
+        {activeTab === 'partners' && (
+          <CmsCollectionManager
+            token={token}
+            title="Clients / Partners"
+            subtitle="Publish only real, verified client or partner organizations."
+            endpoint="partners"
+            listKey="partners"
+            primaryField="name"
+            secondaryField="category"
+            emptyDefaults={{ name: '', logoUrl: '', websiteUrl: '', category: 'Partner', description: '', displayOrder: 0, status: 'draft' }}
+            fields={[
+              { name: 'name', label: 'Organization Name', required: true },
+              { name: 'category', label: 'Category', placeholder: 'Partner / Client / Technology' },
+              { name: 'logoUrl', label: 'Logo Image URL (HTTPS)', type: 'url' },
+              { name: 'websiteUrl', label: 'Website URL (HTTPS)', type: 'url' },
+              { name: 'description', label: 'Description', type: 'textarea' },
+              { name: 'displayOrder', label: 'Display Order', type: 'number' },
+              { name: 'status', label: 'Status', type: 'select', options: ['draft', 'published'] },
+            ]}
+          />
+        )}
+
+        {activeTab === 'testimonials' && (
+          <CmsCollectionManager
+            token={token}
+            title="Testimonials / Reviews"
+            subtitle="Publish only genuine verified user reviews (zero fabricated quotes)."
+            endpoint="testimonials"
+            listKey="testimonials"
+            primaryField="authorName"
+            secondaryField="quote"
+            emptyDefaults={{ authorName: '', roleOrCompany: '', quote: '', rating: 5, avatarUrl: '', isVerified: false, displayOrder: 0, status: 'draft' }}
+            fields={[
+              { name: 'authorName', label: 'Author Name', required: true },
+              { name: 'roleOrCompany', label: 'Role / Organization' },
+              { name: 'quote', label: 'Verified Quote', type: 'textarea', required: true },
+              { name: 'rating', label: 'Rating (1–5)', type: 'number' },
+              { name: 'avatarUrl', label: 'Avatar URL (HTTPS)', type: 'url' },
+              { name: 'isVerified', label: 'Verified Review', type: 'checkbox' },
+              { name: 'displayOrder', label: 'Display Order', type: 'number' },
+              { name: 'status', label: 'Status', type: 'select', options: ['draft', 'published'] },
+            ]}
+          />
+        )}
+
+        {activeTab === 'faqs' && (
+          <CmsCollectionManager
+            token={token}
+            title="FAQs"
+            subtitle="Manage categorized frequently asked questions for /faqs."
+            endpoint="faqs"
+            listKey="faqs"
+            primaryField="question"
+            secondaryField="category"
+            emptyDefaults={{ question: '', answer: '', category: 'General', displayOrder: 0, status: 'draft' }}
+            fields={[
+              { name: 'question', label: 'Question', required: true },
+              { name: 'answer', label: 'Answer', type: 'textarea', required: true },
+              { name: 'category', label: 'Category', placeholder: 'General / Account / AI Assistant / Security' },
+              { name: 'displayOrder', label: 'Display Order', type: 'number' },
+              { name: 'status', label: 'Status', type: 'select', options: ['draft', 'published'] },
+            ]}
+          />
+        )}
+
+        {activeTab === 'inquiries' && <CmsInquiriesManager token={token} />}
+        {activeTab === 'media' && <CmsMediaLibrary token={token} />}
+        {activeTab === 'settings' && <CmsSiteSettings token={token} />}
+        {activeTab === 'users' && <ManageUsers />}
+        {activeTab === 'stocks' && <ManageStocks />}
+        {activeTab === 'transactions' && <ManageTransactions />}
+      </div>
     </div>
   );
 }

@@ -1,15 +1,35 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Search, Plus, Pencil, Trash2, X } from 'lucide-react';
+import { cmsAdminFetch } from './admin/cmsApi';
 
 function ManageStocks() {
 
-  const [stocks, setStocks] = useState([
-    { id: 1, name: 'Reliance Industries', symbol: 'RELIANCE', price: 1450, change: '+2.5%' },
-    { id: 2, name: 'Tata Consultancy Services', symbol: 'TCS', price: 3200, change: '+1.8%' },
-    { id: 3, name: 'Infosys', symbol: 'INFY', price: 1850, change: '-0.5%' },
-    { id: 4, name: 'HDFC Bank', symbol: 'HDFCBANK', price: 1650, change: '+1.2%' },
-    { id: 5, name: 'ICICI Bank', symbol: 'ICICIBANK', price: 1250, change: '+0.9%' }
-  ]);
+  const [stocks, setStocks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState('');
+
+  const loadStocks = useCallback(async () => {
+    setLoading(true);
+    setApiError('');
+    try {
+      const data = await cmsAdminFetch('/stocks');
+      setStocks((Array.isArray(data) ? data : data.stocks || []).map((s) => ({
+        id: s._id || s.id,
+        name: s.name,
+        symbol: s.symbol,
+        price: s.price,
+        change: s.change || '0%'
+      })));
+    } catch (err) {
+      setApiError(err.message || 'Unable to load stocks from server.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadStocks();
+  }, [loadStocks]);
 
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -28,7 +48,7 @@ function ManageStocks() {
     stock.symbol.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!form.name || !form.symbol || !form.price || Number(form.price) <= 0) {
@@ -36,26 +56,26 @@ function ManageStocks() {
       return;
     }
 
-    if (editId) {
-      setStocks(stocks.map(stock =>
-        stock.id === editId
-          ? { ...stock, ...form, price: Number(form.price) }
-          : stock
-      ));
-    } else {
-      setStocks([
-        ...stocks,
-        {
-          ...form,
-          id: Date.now(),
-          price: Number(form.price)
-        }
-      ]);
+    setApiError('');
+    try {
+      const payload = {
+        name: form.name.trim(),
+        symbol: form.symbol.trim().toUpperCase(),
+        price: Number(form.price),
+        change: form.change || '0%'
+      };
+      if (editId) {
+        await cmsAdminFetch(`/stocks/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
+      } else {
+        await cmsAdminFetch('/stocks', { method: 'POST', body: JSON.stringify(payload) });
+      }
+      setForm({ name: '', symbol: '', price: '', change: '0%' });
+      setEditId(null);
+      setShowForm(false);
+      await loadStocks();
+    } catch (err) {
+      setApiError(err.message || 'Unable to save stock.');
     }
-
-    setForm({ name: '', symbol: '', price: '', change: '0%' });
-    setEditId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (stock) => {
@@ -70,9 +90,14 @@ function ManageStocks() {
     setShowForm(true);
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm('Are you sure you want to delete this stock?')) {
-      setStocks(stocks.filter(stock => stock.id !== id));
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this stock from MongoDB?')) return;
+    setApiError('');
+    try {
+      await cmsAdminFetch(`/stocks/${id}`, { method: 'DELETE' });
+      await loadStocks();
+    } catch (err) {
+      setApiError(err.message || 'Unable to delete stock.');
     }
   };
 
@@ -98,6 +123,14 @@ function ManageStocks() {
       </div>
 
       <div className="admin-section-card">
+        {apiError ? (
+          <div className="cms-notice error" role="alert" style={{ marginBottom: 14 }}>
+            {apiError}
+          </div>
+        ) : null}
+        {loading ? (
+          <div className="cms-empty">Loading stocks from MongoDB...</div>
+        ) : null}
 
         <div className="stock-search">
           <Search size={20} />

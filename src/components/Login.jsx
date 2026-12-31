@@ -1,52 +1,25 @@
 import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { trackEvent } from '../utils/analytics';
 
 function Login({ onLoginSuccess }) {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-
     setLoading(true);
     setErrorMessage('');
 
     try {
-      const savedUser = localStorage.getItem('equitynestUser');
-
-      if (!savedUser) {
-        throw new Error('Please register before logging in.');
-      }
-
-      const user = JSON.parse(savedUser);
-
-      if (
-        email.trim().toLowerCase() !== user.email ||
-        password !== user.password
-      ) {
-        throw new Error('Invalid email or password.');
-      }
-
-      const loggedInUser = {
-        name: user.name,
-        email: user.email
-      };
-
-      localStorage.setItem(
-        'equitynestLoggedInUser',
-        JSON.stringify(loggedInUser)
-      );
-
-      trackEvent('login_success', { page: 'Login', label: 'web_local_login' });
-
-      alert('Login successful! Welcome to INVESQORA.');
-
-      onLoginSuccess?.(loggedInUser);
-
+      const user = await login(email, password);
+      trackEvent('login_success', { page: 'Login', label: 'web_jwt_login' });
+      onLoginSuccess?.(user);
     } catch (error) {
-      setErrorMessage(error.message);
+      setErrorMessage(error.message || 'Invalid email or password.');
     } finally {
       setLoading(false);
     }
@@ -62,6 +35,7 @@ function Login({ onLoginSuccess }) {
           placeholder="Enter Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
           required
         />
 
@@ -70,17 +44,18 @@ function Login({ onLoginSuccess }) {
           placeholder="Enter Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
           required
         />
 
         {errorMessage && (
-          <p style={{ color: 'red', fontSize: '14px' }}>
+          <p className="error-message" role="alert">
             {errorMessage}
           </p>
         )}
 
         <button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Login'}
+          {loading ? 'Signing in...' : 'Login'}
         </button>
       </form>
     </div>
