@@ -3,6 +3,7 @@ import {
   Activity,
   BarChart3,
   Briefcase,
+  Database,
   FileText,
   Globe,
   HelpCircle,
@@ -30,20 +31,35 @@ import { useAuth } from '../context/AuthContext';
 import './AdminDashboard.css';
 import './admin/AdminCms.css';
 
-const TABS = [
-  { id: 'overview', label: 'Overview & Analytics', icon: BarChart3 },
-  { id: 'pages', label: 'Pages CMS', icon: FileText },
-  { id: 'blog', label: 'Blog / Insights', icon: Globe },
-  { id: 'careers', label: 'Careers', icon: Briefcase },
-  { id: 'partners', label: 'Partners', icon: Users },
-  { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote },
-  { id: 'faqs', label: 'FAQs', icon: HelpCircle },
-  { id: 'inquiries', label: 'Inquiries', icon: Inbox },
-  { id: 'media', label: 'Media Library', icon: Image },
-  { id: 'settings', label: 'Site Settings', icon: Settings },
-  { id: 'users', label: 'Users', icon: UserCog },
-  { id: 'stocks', label: 'Stocks', icon: PackagePlus },
-  { id: 'transactions', label: 'Transactions', icon: ReceiptText },
+const TAB_GROUPS = [
+  {
+    label: 'Overview',
+    tabs: [
+      { id: 'overview', label: 'Analytics', icon: BarChart3 },
+    ],
+  },
+  {
+    label: 'Website CMS',
+    tabs: [
+      { id: 'pages', label: 'Pages', icon: FileText },
+      { id: 'blog', label: 'Blog', icon: Globe },
+      { id: 'careers', label: 'Careers', icon: Briefcase },
+      { id: 'partners', label: 'Partners', icon: Users },
+      { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote },
+      { id: 'faqs', label: 'FAQs', icon: HelpCircle },
+      { id: 'inquiries', label: 'Inquiries', icon: Inbox },
+      { id: 'media', label: 'Media', icon: Image },
+      { id: 'settings', label: 'Settings', icon: Settings },
+    ],
+  },
+  {
+    label: 'Operations',
+    tabs: [
+      { id: 'users', label: 'Users', icon: UserCog },
+      { id: 'stocks', label: 'Stocks', icon: PackagePlus },
+      { id: 'transactions', label: 'Transactions', icon: ReceiptText },
+    ],
+  },
 ];
 
 function AdminDashboard() {
@@ -77,32 +93,56 @@ function AdminDashboard() {
     <div className="admin-dashboard">
       <div className="admin-header">
         <div>
+          <span style={{ display: 'inline-block', fontSize: 10.5, fontWeight: 700, letterSpacing: '1.2px', textTransform: 'uppercase', color: '#dcd2ff', marginBottom: 6 }}>
+            Administration Portal
+          </span>
           <h1>INVESQORA Admin &amp; CMS Portal</h1>
           <p>
             Manage live platform analytics, users, stocks, transactions, website pages, media,
             and inquiries directly in MongoDB.
           </p>
         </div>
+        <div className="cms-header-pills">
+          <span className={`cms-status-pill ${statsError ? 'warn' : liveStats ? 'ok' : ''}`}>
+            <Database size={13} />
+            {statsError ? 'Sync Issue' : liveStats ? 'MongoDB Connected' : 'Connecting...'}
+          </span>
+          {cmsOverview ? (
+            <span className={`cms-status-pill ${cmsOverview.cloudinaryConfigured ? 'ok' : 'warn'}`}>
+              <Image size={13} />
+              {cmsOverview.cloudinaryConfigured ? 'Cloudinary Ready' : 'Media Fallback Mode'}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       <div className="cms-portal">
-        <div className="cms-tabs" role="tablist" aria-label="Admin and CMS sections">
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                className={`cms-tab ${activeTab === tab.id ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                <Icon size={15} />
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="cms-nav-shell" role="tablist" aria-label="Admin and CMS sections">
+          <div className="cms-nav-groups">
+            {TAB_GROUPS.map((group) => (
+              <div className="cms-nav-group" key={group.label}>
+                <span className="cms-nav-group-label">{group.label}</span>
+                <div className="cms-tabs">
+                  {group.tabs.map((tab) => {
+                    const Icon = tab.icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === tab.id}
+                        className={`cms-tab ${activeTab === tab.id ? 'active' : ''}`}
+                        onClick={() => setActiveTab(tab.id)}
+                      >
+                        <Icon size={15} />
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {activeTab === 'overview' && (
@@ -245,6 +285,7 @@ function AdminDashboard() {
             listKey="faqs"
             primaryField="question"
             secondaryField="category"
+            categoryField="category"
             emptyDefaults={{ question: '', answer: '', category: 'General', displayOrder: 0, status: 'draft' }}
             fields={[
               { name: 'question', label: 'Question', required: true },

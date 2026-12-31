@@ -49,17 +49,38 @@ function AppShell({ initialPage = 'Dashboard', adminOnlyMode = false }) {
   const { logout, isAdmin } = useAuth();
   const [activePage, setActivePage] = useState(initialPage);
   const [selectedStock, setSelectedStock] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     setActivePage(initialPage);
     setSelectedStock(null);
+    setMobileMenuOpen(false);
   }, [initialPage]);
 
   useEffect(() => {
     trackPageView(activePage);
   }, [activePage]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   const handleSelectPage = (page) => {
+    setMobileMenuOpen(false);
     if (page === 'Admin Dashboard' && !isAdmin) {
       navigate('/admin');
       return;
@@ -145,15 +166,25 @@ function AppShell({ initialPage = 'Dashboard', adminOnlyMode = false }) {
       <Sidebar
         activePage={adminOnlyMode && activePage === 'Dashboard' ? 'Admin Dashboard' : activePage}
         setActivePage={handleSelectPage}
-        onGoPublic={() => navigate('/')}
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        onGoPublic={() => {
+          setMobileMenuOpen(false);
+          navigate('/');
+        }}
         onLogout={() => {
+          setMobileMenuOpen(false);
           logout();
           navigate('/');
         }}
       />
 
       <main className="main-content">
-        <Topbar activePage={activePage} />
+        <Topbar
+          activePage={activePage}
+          menuOpen={mobileMenuOpen}
+          onToggleMenu={() => setMobileMenuOpen((prev) => !prev)}
+        />
         <div className="dashboard-content">
           {selectedStock ? (
             <StockDetails stock={selectedStock} onBack={() => setSelectedStock(null)} />

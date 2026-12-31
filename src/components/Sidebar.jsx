@@ -11,11 +11,19 @@ import {
   Calculator,
   GraduationCap,
   Globe,
-  LogOut
+  LogOut,
+  X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-function Sidebar({ activePage, setActivePage, onGoPublic, onLogout }) {
+function Sidebar({
+  activePage,
+  setActivePage,
+  onGoPublic,
+  onLogout,
+  isOpen = false,
+  onClose
+}) {
   const { isAdmin } = useAuth();
 
   const menuItems = [
@@ -30,67 +38,114 @@ function Sidebar({ activePage, setActivePage, onGoPublic, onLogout }) {
     { name: 'Investment Learning', icon: GraduationCap }
   ];
 
+  const handleNav = (page) => {
+    setActivePage(page);
+    onClose?.();
+  };
+
   return (
-    <aside className="sidebar">
-      <h2 className="logo">
-        INVES<span>QORA</span>
-      </h2>
+    <>
+      {isOpen ? (
+        <div
+          className="sidebar-backdrop"
+          aria-hidden="true"
+          onClick={onClose}
+        />
+      ) : null}
 
-      <nav className="sidebar-nav">
-        <p className="nav-heading">MENU</p>
-
-        {menuItems.map((item) => {
-          const Icon = item.icon;
-          return (
+      <aside
+        className={`sidebar ${isOpen ? 'open' : ''}`}
+        aria-label="Primary application navigation"
+      >
+        <div className="sidebar-header">
+          <h2 className="logo">
+            INVES<span>QORA</span>
+          </h2>
+          {onClose ? (
             <button
-              key={item.name}
-              className={`nav-item ${activePage === item.name ? 'active' : ''}`}
-              onClick={() => setActivePage(item.name)}
+              type="button"
+              className="sidebar-close-btn"
+              aria-label="Close navigation menu"
+              onClick={onClose}
             >
-              <Icon size={20} />
-              <span>{item.name}</span>
+              <X size={20} />
             </button>
-          );
-        })}
+          ) : null}
+        </div>
 
-        <p className="nav-heading">PREFERENCES</p>
+        <nav className="sidebar-nav">
+          <p className="nav-heading">MENU</p>
 
-        <button
-          className={`nav-item ${activePage === 'Settings' ? 'active' : ''}`}
-          onClick={() => setActivePage('Settings')}
-        >
-          <Settings size={20} />
-          <span>Settings</span>
-        </button>
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                type="button"
+                key={item.name}
+                className={`nav-item ${activePage === item.name ? 'active' : ''}`}
+                onClick={() => handleNav(item.name)}
+              >
+                <Icon size={20} />
+                <span>{item.name}</span>
+              </button>
+            );
+          })}
 
-        <button
-          className={`nav-item ${activePage === 'Help & Support' ? 'active' : ''}`}
-          onClick={() => setActivePage('Help & Support')}
-        >
-          <CircleHelp size={20} />
-          <span>Help & Support</span>
-        </button>
+          <p className="nav-heading">PREFERENCES</p>
 
-        {onGoPublic ? (
-          <button className="nav-item" onClick={onGoPublic}>
-            <Globe size={20} />
-            <span>Public Website</span>
+          <button
+            type="button"
+            className={`nav-item ${activePage === 'Settings' ? 'active' : ''}`}
+            onClick={() => handleNav('Settings')}
+          >
+            <Settings size={20} />
+            <span>Settings</span>
           </button>
-        ) : null}
 
-        {onLogout ? (
-          <button className="nav-item" onClick={onLogout}>
-            <LogOut size={20} />
-            <span>Sign Out</span>
+          <button
+            type="button"
+            className={`nav-item ${activePage === 'Help & Support' ? 'active' : ''}`}
+            onClick={() => handleNav('Help & Support')}
+          >
+            <CircleHelp size={20} />
+            <span>Help &amp; Support</span>
           </button>
-        ) : null}
-      </nav>
 
-      <div className="sidebar-footer">
-        <p>© 2026 INVESQORA</p>
-        <small>Invest Beyond the Ordinary.</small>
-      </div>
-    </aside>
+          {onGoPublic ? (
+            <button
+              type="button"
+              className="nav-item"
+              onClick={() => {
+                onClose?.();
+                onGoPublic();
+              }}
+            >
+              <Globe size={20} />
+              <span>Public Website</span>
+            </button>
+          ) : null}
+
+          {onLogout ? (
+            <button
+              type="button"
+              className="nav-item"
+              onClick={() => {
+                onClose?.();
+                onLogout();
+              }}
+            >
+              <LogOut size={20} />
+              <span>Sign Out</span>
+            </button>
+          ) : null}
+        </nav>
+
+        <div className="sidebar-footer">
+          <p>© 2026 INVESQORA</p>
+          <small>Invest Beyond the Ordinary.</small>
+        </div>
+      </aside>
+    </>
   );
 }
 

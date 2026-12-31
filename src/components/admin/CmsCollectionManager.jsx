@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FolderOpen, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { cmsAdminFetch } from './cmsApi';
 
 /**
@@ -13,6 +13,7 @@ export default function CmsCollectionManager({
   listKey,
   primaryField,
   secondaryField,
+  categoryField = '',
   fields,
   emptyDefaults,
   statusOptions = ['draft', 'published'],
@@ -21,6 +22,7 @@ export default function CmsCollectionManager({
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [notice, setNotice] = useState(null);
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -41,6 +43,20 @@ export default function CmsCollectionManager({
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (!editing) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setEditing(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editing]);
+
+  const categories = useMemo(() => {
+    if (!categoryField) return [];
+    return [...new Set(items.map((x) => String(x[categoryField] || '').trim()).filter(Boolean))];
+  }, [categoryField, items]);
+
   const filtered = items.filter((item) => {
     const q = search.trim().toLowerCase();
     const matchText =
@@ -48,7 +64,11 @@ export default function CmsCollectionManager({
       String(item[primaryField] || '').toLowerCase().includes(q) ||
       String(item[secondaryField] || '').toLowerCase().includes(q);
     const matchStatus = statusFilter === 'all' || item.status === statusFilter;
-    return matchText && matchStatus;
+    const matchCategory =
+      !categoryField ||
+      categoryFilter === 'all' ||
+      String(item[categoryField] || '').trim() === categoryFilter;
+    return matchText && matchStatus && matchCategory;
   });
 
   const handleSave = async (e) => {
@@ -96,6 +116,7 @@ export default function CmsCollectionManager({
   };
 
   const openEdit = (item) => {
+    setNotice(null);
     const draft = { ...emptyDefaults, ...item };
     for (const f of fields) {
       if (f.type === 'csv' && Array.isArray(draft[f.name])) {
@@ -123,24 +144,27 @@ export default function CmsCollectionManager({
     <div className="cms-card">
       <div className="cms-card-head">
         <div>
+          <span className="cms-eyebrow">Website CMS</span>
           <h2>{title}</h2>
           <p>{subtitle}</p>
         </div>
-        <button type="button" className="cms-btn" onClick={() => setEditing({ ...emptyDefaults })}>
+        <button type="button" className="cms-btn" onClick={() => { setNotice(null); setEditing({ ...emptyDefaults }); }}>
           <Plus size={16} /> Add New
         </button>
       </div>
 
-      {notice ? <div className={`cms-notice ${notice.type}`}>{notice.text}</div> : null}
+      {notice ? <div className={`cms-notice ${notice.type}`} role="alert">{notice.text}</div> : null}
 
       <div className="cms-toolbar">
-        <input
-          className="cms-input"
-          style={{ maxWidth: 320 }}
-          placeholder={`Search ${title.toLowerCase()}...`}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="cms-search-box">
+          <Search size={16} />
+          <input
+            className="cms-input"
+            placeholder={`Search ${title.toLowerCase()}...`}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
         <select
           className="cms-select"
           style={{ maxWidth: 180 }}
@@ -152,12 +176,38 @@ export default function CmsCollectionManager({
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
+        {categoryField && categories.length > 0 ? (
+          <select
+            className="cms-select"
+            style={{ maxWidth: 190 }}
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+          >
+            <option value="all">All Categories</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        ) : null}
       </div>
 
       {loading ? (
-        <div className="cms-empty">Loading {title.toLowerCase()}...</div>
+        <div className="cms-empty">Loading {title.toLowerCase()} from MongoDB...</div>
       ) : filtered.length === 0 ? (
-        <div className="cms-empty">No real records yet. Click &ldquo;Add New&rdquo; to publish one.</div>
+        <div className="cms-empty">
+          <span className="cms-empty-icon"><FolderOpen size={22} /></span>
+          <h4>{items.length === 0 ? `No ${title.toLowerCase()} yet` : 'No matching records'}</h4>
+          <p>
+            {items.length === 0
+              ? 'We do not show placeholder content. Add your first real record to publish it live.'
+              : 'Try clearing your search or filter selections.'}
+          </p>
+          {items.length === 0 ? (
+            <button type="button" className="cms-btn" onClick={() => setEditing({ ...emptyDefaults })}>
+              <Plus size={15} /> Add New
+            </button>
+          ) : null}
+        </div>
       ) : (
         <div className="cms-table-wrap">
           <table className="cms-table">
@@ -173,14 +223,14 @@ export default function CmsCollectionManager({
               {filtered.map((item) => (
                 <tr key={item._id}>
                   <td><strong>{item[primaryField]}</strong></td>
-                  <td>{String(item[secondaryField] || '—').slice(0, 120)}</td>
+                  <td style={{ color: '#5a6078' }}>{String(item[secondaryField] || '—').slice(0, 120)}</td>
                   <td><span className={`cms-badge ${item.status}`}>{item.status}</span></td>
                   <td>
                     <div className="cms-row-actions">
-                      <button type="button" className="cms-btn cms-btn-secondary" onClick={() => openEdit(item)}>
+                      <button type="button" className="cms-btn cms-btn-secondary cms-btn-sm" onClick={() => openEdit(item)}>
                         <Pencil size={14} /> Edit
                       </button>
-                      <button type="button" className="cms-btn cms-btn-danger" onClick={() => handleDelete(item)}>
+                      <button type="button" className="cms-btn cms-btn-danger cms-btn-sm" onClick={() => handleDelete(item)} aria-label="Delete record">
                         <Trash2 size={14} />
                       </button>
                     </div>
@@ -192,12 +242,16 @@ export default function CmsCollectionManager({
         </div>
       )}
 
+      <div className="cms-table-footer">
+        Showing {filtered.length} of {items.length} records
+      </div>
+
       {editing ? (
-        <div className="cms-modal-overlay">
+        <div className="cms-modal-overlay" onClick={(e) => e.target === e.currentTarget && setEditing(null)}>
           <form className="cms-modal" onSubmit={handleSave}>
             <div className="cms-modal-head">
               <h3>{editing._id ? `Edit ${title}` : `New ${title}`}</h3>
-              <button type="button" className="cms-btn cms-btn-secondary" onClick={() => setEditing(null)}>
+              <button type="button" className="cms-btn cms-btn-secondary cms-btn-sm" onClick={() => setEditing(null)} aria-label="Close modal">
                 <X size={16} />
               </button>
             </div>
@@ -224,11 +278,14 @@ export default function CmsCollectionManager({
                     ))}
                   </select>
                 ) : f.type === 'checkbox' ? (
-                  <input
-                    type="checkbox"
-                    checked={Boolean(editing[f.name])}
-                    onChange={(e) => setEditing({ ...editing, [f.name]: e.target.checked })}
-                  />
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 500, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editing[f.name])}
+                      onChange={(e) => setEditing({ ...editing, [f.name]: e.target.checked })}
+                    />
+                    Enabled
+                  </label>
                 ) : (
                   <input
                     className="cms-input"
@@ -242,7 +299,7 @@ export default function CmsCollectionManager({
               </div>
             ))}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18 }}>
+            <div className="cms-modal-actions">
               <button type="button" className="cms-btn cms-btn-secondary" onClick={() => setEditing(null)}>
                 Cancel
               </button>
