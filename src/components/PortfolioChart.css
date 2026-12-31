@@ -3,8 +3,11 @@
   padding: 28px;
   margin-top: 30px;
   border-radius: 20px;
-  border: 1px solid #eeeaf5;
-  box-shadow: 0 5px 20px rgba(30, 20, 60, 0.04);
+  border: 1px solid #e4e7f2;
+  box-shadow: 0 5px 20px rgba(23, 27, 58, 0.04);
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .chart-header {
@@ -15,10 +18,33 @@
   flex-wrap: wrap;
 }
 
+.chart-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
 .chart-header h2 {
   font-size: 21px;
-  color: #17132c;
-  margin-bottom: 8px;
+  color: #171b3a;
+  margin: 0;
+}
+
+.chart-sample-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #6546c7;
+  background: #eee9fa;
+  border: 1px solid #d9cef5;
+  white-space: nowrap;
 }
 
 .chart-header p,
@@ -68,9 +94,13 @@
 
 .chart-container {
   display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
   height: 250px;
   margin-top: 30px;
   gap: 15px;
+  box-sizing: border-box;
 }
 
 .chart-values {
@@ -80,22 +110,29 @@
   color: #9993a8;
   font-size: 12px;
   padding-bottom: 5px;
+  min-width: 38px;
+  flex-shrink: 0;
 }
 
 .chart-svg {
+  flex: 1 1 0%;
+  min-width: 0;
   width: 100%;
+  max-width: 100%;
   height: 100%;
-  overflow: visible;
+  display: block;
+  overflow: hidden;
   border-bottom: 1px solid #eeeaf5;
 }
 
 .chart-months {
   display: flex;
   justify-content: space-between;
-  margin-left: 55px;
+  margin-left: 53px;
   margin-top: 12px;
   color: #9993a8;
   font-size: 12px;
+  gap: 4px;
 }
 
 @media (max-width: 600px) {
@@ -103,8 +140,25 @@
     padding: 18px;
   }
 
+  .chart-container {
+    height: 210px;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .chart-values {
+    min-width: 34px;
+    font-size: 11px;
+  }
+
+  .chart-months {
+    margin-left: 44px;
+    font-size: 10.5px;
+  }
+
   .chart-summary h1 {
     font-size: 24px;
+    margin-right: 10px;
   }
 
   .chart-header h2 {

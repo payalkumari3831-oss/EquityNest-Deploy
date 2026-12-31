@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './PortfolioChart.css';
 
-function PortfolioChart() {
+function PortfolioChart({ isSampleData = true }) {
 
   const [activeFilter, setActiveFilter] = useState('1Y');
 
@@ -37,7 +37,14 @@ function PortfolioChart() {
 
       <div className="chart-header">
         <div>
-          <h2>Portfolio Performance</h2>
+          <div className="chart-title-row">
+            <h2>Portfolio Performance</h2>
+            {isSampleData ? (
+              <span className="chart-sample-badge" title="Illustrative figures shown until live portfolio history is connected">
+                Sample Data
+              </span>
+            ) : null}
+          </div>
           <p>Track your investment growth over time</p>
         </div>
 
@@ -71,9 +78,11 @@ function PortfolioChart() {
         </div>
 
         <svg
-          viewBox="0 0 700 250"
+          viewBox="-4 0 708 254"
           preserveAspectRatio="none"
           className="chart-svg"
+          role="img"
+          aria-label={`Portfolio performance chart for ${activeFilter}`}
         >
 
           <defs>
